@@ -1,11 +1,12 @@
 @model List<Application>
 @{
     ViewData["Title"] = "Applications";
+    var now = FocusSession.Now;
     var metrics = new[] {
         ("briefcase", "Total applications", Model.Count.ToString()),
         ("chat-square-text", "Interviews", Model.Count(a => a.Status == Stage.Interview).ToString()),
         ("trophy", "Offers", Model.Count(a => a.Status is Stage.Offer or Stage.Accepted).ToString()),
-        ("clock", "Time spent", Application.Duration(Model.Sum(a => (long)a.Spent)))
+        ("clock", "Time spent", Application.FormatSeconds(Model.Sum(a => a.TotalSeconds(now))))
     };
 }
 <div class="heading">
@@ -42,15 +43,16 @@
             <tbody id="jobs">
             @foreach (var job in Model)
             {
-                <tr data-status="@job.Status" data-time="@job.Spent">
+                <tr data-status="@job.Status" data-time="@job.TotalSeconds(now)">
                     <td><a class="job" asp-action="Edit" asp-route-id="@job.Id">
                         <span class="initial">@job.Company[..1].ToUpperInvariant()</span>
                         <div>@job.Role <small>@job.Company</small></div></a></td>
                     <td>@job.AppliedOn.ToString("MMM d, yyyy")</td>
                     <td><span class="stage @job.Status">@job.Status</span></td>
                     <td>@Application.Duration(job.Allocated)</td>
-                    <td>@Application.Duration(job.Spent)</td>
+                    <td>@Application.FormatSeconds(job.TotalSeconds(now))</td>
                     <td>
+                        <a class="action" asp-action="Timer" asp-route-id="@job.Id" aria-label="Timer for @job.Role at @job.Company" title="Focus timer"><i class="icon clock"></i></a>
                         <a class="action" asp-action="Edit" asp-route-id="@job.Id" aria-label="Edit @job.Role at @job.Company"><i class="icon pencil"></i></a>
                         <button class="action remove" data-id="@job.Id" data-name="@job.Role at @job.Company" aria-label="Delete @job.Role at @job.Company" data-bs-toggle="modal" data-bs-target="#confirm"><i class="icon trash3"></i></button>
                     </td>

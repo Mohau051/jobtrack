@@ -19,7 +19,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<TrackerContext>();
-    await db.Database.EnsureCreatedAsync();
+    if (!await db.Database.EnsureCreatedAsync()) await FocusSession.UpgradeAsync(db);
 }
 
 app.UseStaticFiles();

@@ -1,0 +1,83 @@
+@model List<Application>
+@{
+    ViewData["Title"] = "Focus timer";
+    var now = FocusSession.Now;
+    var sessions = Model.SelectMany(job => job.Sessions.Select(session => (job, session)))
+        .OrderByDescending(item => item.session.Started).ToList();
+    var active = sessions.FirstOrDefault(item => item.session.Active(now)).session;
+    var selected = active?.ApplicationId ?? ViewData["Selected"] as int?;
+    var paused = active?.PausedAt != null;
+    var target = active?.TargetSeconds ?? 1500;
+}
+<div class="heading">
+    <div><h1>Focus timer</h1><p>Choose an application and a duration. Each session saves automatically.</p></div>
+    <a asp-action="Edit" class="btn btn-primary"><i class="icon plus-lg"></i>Add application</a>
+</div>
+<div class="focus-grid">
+    <section class="panel focus-card">
+        <div class="dial" data-remaining="@(active?.Remaining(now) ?? target * 1000)"
+             data-target="@target" data-mode="@(active == null ? "ready" : paused ? "paused" : "running")">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+                <circle cx="120" cy="120" r="111" />
+                <circle id="ring" cx="120" cy="120" r="111" pathLength="100" stroke-dasharray="100" />
+            </svg>
+            <div><span id="clock" role="timer">@(target / 60):00</span>
+                <div id="mode">@(active == null ? "Ready" : paused ? "Paused" : "In focus")</div>
+            </div>
+        </div>
+        <form asp-action="@(active == null ? "Start" : "Change")" method="post">
+            <label for="applicationId">Application</label>
+            <select class="form-select" id="applicationId" name="applicationId" required disabled="@(active != null || Model.Count == 0)">
+                @if (Model.Count == 0) { <option value="">Add an application first</option> }
+                @foreach (var job in Model)
+                {
+                    <option value="@job.Id" selected="@(job.Id == selected)">@job.Role · @job.Company</option>
+                }
+            </select>
+            @if (active == null)
+            {
+                <label for="minutes">Duration in minutes</label>
+                <div class="presets">
+                    @foreach (var minutes in new[] { 15, 25, 45, 60 })
+                    {
+                        <button type="button" class="btn" data-minutes="@minutes">@minutes</button>
+                    }
+                    <input id="minutes" name="minutes" class="form-control" type="number" inputmode="numeric" value="25" min="1" max="240" required>
+                </div>
+                <button class="btn btn-primary w-100 mt-4" disabled="@(Model.Count == 0)">Start session</button>
+                <small>Choose a preset or enter 1–240 minutes.</small>
+            }
+            else
+            {
+                <input type="hidden" name="id" value="@active.Id">
+                <input type="hidden" name="revision" value="@active.Revision">
+                <div class="d-flex gap-2 mt-4">
+                    <button class="btn btn-primary flex-fill" name="command" value="@(paused ? "resume" : "pause")">@(paused ? "Resume" : "Pause")</button>
+                    <button class="btn btn-outline-primary flex-fill" name="command" value="finish">Finish &amp; save</button>
+                </div>
+                <small>@(target / 60) minute session · @(paused ? "Paused time is excluded." : "Runs even if you close this tab.")</small>
+            }
+        </form>
+    </section>
+    <section class="panel history">
+        <h2>Session history</h2>
+        @if (sessions.Count == 0)
+        {
+            <div class="empty"><img src="~/empty.svg" alt="" width="128"><h3>Your sessions will appear here</h3>
+                <p>Start the timer to record time against a job.</p></div>
+        }
+        @foreach (var (job, session) in sessions)
+        {
+            <div class="session-row">
+                <div><a asp-action="Edit" asp-route-id="@job.Id">@job.Role · @job.Company</a>
+                    <small><time data-start="@session.Started">@DateTimeOffset.FromUnixTimeMilliseconds(session.Started).ToString("u")</time></small>
+                </div>
+                <div class="text-end">
+                    <strong id="@(session == active ? "elapsed" : null)">@Application.FormatSeconds(session.Elapsed(now) / 1000)</strong>
+                    <small>@(session == active ? paused ? "Paused" : "Running" : session.FinishedAt == null ? "Completed" : "Saved")</small>
+                </div>
+            </div>
+        }
+    </section>
+</div>
+<script src="~/js/timer.js" asp-append-version="true" defer></script>

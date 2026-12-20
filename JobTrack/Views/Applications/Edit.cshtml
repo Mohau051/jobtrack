@@ -15,6 +15,7 @@
             <div class="col-sm-6"><label asp-for="Status"></label><select class="form-select" asp-for="Status" asp-items="Html.GetEnumSelectList<Stage>()"></select></div>
             <div class="col-sm-6"><label asp-for="Allocated"></label><input class="form-control" asp-for="Allocated" required min="0" max="60000"></div>
             <div class="col-sm-6"><label asp-for="Spent"></label><input class="form-control" asp-for="Spent" required min="0" max="60000"></div>
+            <small class="text-secondary">Enter only time spent outside the timer. Focus sessions are added automatically.</small>
             <div class="col-12">
                 <label asp-for="Link"></label> (optional)
                 @if (Model.Id != 0 && ViewData.ModelState.IsValid && Model.Link != null)

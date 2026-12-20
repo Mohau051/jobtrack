@@ -24,7 +24,7 @@ public class Application : IValidatableObject
     [Range(0, 60000), Display(Name = "Allocated time (minutes)")]
     public int Allocated { get; set; }
 
-    [Range(0, 60000), Display(Name = "Time spent (minutes)")]
+    [Range(0, 60000), Display(Name = "Manual time (minutes)")]
     public int Spent { get; set; }
 
     [StringLength(2000), Display(Name = "Job posting URL")]
@@ -42,11 +42,21 @@ public class Application : IValidatableObject
             yield return new("Enter a full HTTP or HTTPS address.", [nameof(Link)]);
     }
 
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public List<FocusSession> Sessions { get; } = [];
+
+    public long TotalSeconds(long now) => Spent * 60L + Sessions.Sum(s => s.Elapsed(now)) / 1000;
+
+    public static string FormatSeconds(long seconds) =>
+        seconds % 60 == 0 ? Duration(seconds / 60) :
+        seconds < 60 ? $"{seconds}s" : $"{Duration(seconds / 60)} {seconds % 60}s";
+
     public static string Duration(long minutes) =>
         minutes < 60 ? $"{minutes}m" : $"{minutes / 60}h {minutes % 60:00}m";
 }
 
 public class TrackerContext(DbContextOptions<TrackerContext> options) : DbContext(options)
 {
+    public DbSet<FocusSession> Sessions => Set<FocusSession>();
     public DbSet<Application> Applications => Set<Application>();
 }

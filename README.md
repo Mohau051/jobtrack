@@ -7,14 +7,27 @@ A personal job application tracker built with C#, ASP.NET Core MVC, Bootstrap 5 
 1. In Visual Studio Installer, install **Visual Studio 2026** with **ASP.NET and web development**, the **.NET 10 SDK** and **SQL Server Express LocalDB**. LocalDB is available under Individual components.
 2. In Visual Studio, choose **Clone a repository** and enter `https://github.com/Mohau051/jobtrack.git`.
 3. Open **JobTrack.sln**, let NuGet restore packages, choose the **http** profile and press **Ctrl+F5**. The app opens at [localhost:5026](http://localhost:5026).
-4. On first launch, EF Core creates the **JobTrack** database and **Applications** table on `(localdb)\MSSQLLocalDB` using your Windows account. You can inspect them in **View → SQL Server Object Explorer**.
+4. On first launch, EF Core creates the **JobTrack** database with **Applications** and **Sessions** tables on `(localdb)\MSSQLLocalDB` using your Windows account. You can inspect them in **View → SQL Server Object Explorer**.
 
 ## Try the workflow
 
-- Choose **Add application**. Enter a job title, company, date, 90 minutes allocated and 75 minutes spent. Save.
-- Select the job title to edit the record. Change the status to Interview and update total time spent to 105 minutes. Time entries are cumulative totals entered manually.
+- Choose **Add application**. Enter a job title, company, date, 90 minutes allocated and 75 manual minutes. Save.
+- Select the job title to edit the record. Change the status to Interview and update manual time to 105 minutes.
 - Open **Time report** to see 1h 45m spent and 15m over budget. The dashboard counts current stages. Offers include accepted roles.
 - Restart the app and verify that the application remains. Search by company, filter by status, or use the trash icon to delete a record after confirmation.
+
+## Focus timer
+
+1. Save an application, then select its clock icon or choose **Timer** and select a job.
+2. Pick 15, 25, 45 or 60 minutes, or enter any whole number from 1 to 240. Choose **Start session**. Only one session can be open at a time.
+3. **Pause** excludes breaks. **Resume** continues the countdown. **Finish & save** records elapsed time if you finish early. At zero the session ends automatically.
+4. Check **Session history** and **Time report**. Recorded seconds are added to manual minutes. Enter only time worked outside the timer in the manual field.
+
+The server saves the session and deadline immediately. You can navigate away, close the tab or restart the app. Reopen Timer to see the current state. The countdown includes time away until the deadline unless paused. Opening a job or visiting an external job board does not start tracking.
+
+The responsive controls fit phone, tablet and desktop screens. Separate local installations have independent databases. Deleting an application also deletes its sessions.
+
+**Upgrading from the initial release** — Back up the database, pull main and run the app. Startup adds the Sessions table to existing JobTrack databases without changing manual minutes.
 
 ## Other SQL configurations
 

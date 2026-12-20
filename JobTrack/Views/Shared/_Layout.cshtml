@@ -1,4 +1,5 @@
 @{
+    var timer = ViewContext.RouteData.Values["action"]?.ToString() == "Timer";
     var report = ViewContext.RouteData.Values["action"]?.ToString() == "Report";
 }
 <!doctype html>
@@ -15,7 +16,8 @@
     <div class="wrap d-flex align-items-center flex-wrap">
         <a class="brand" asp-action="Index"><span><i class="icon briefcase-fill"></i></span>JobTrack</a>
         <nav class="d-flex">
-            <a asp-action="Index" class="@(!report ? "active" : "")"><i class="icon briefcase"></i>Applications</a>
+            <a asp-action="Index" class="@(!report && !timer ? "active" : "")"><i class="icon briefcase"></i>Applications</a>
+            <a asp-action="Timer" class="@(timer ? "active" : "")"><i class="icon clock"></i>Timer</a>
             <a asp-action="Report" class="@(report ? "active" : "")"><i class="icon bar-chart"></i>Time report</a>
         </nav>
         <div class="today ms-auto"><i class="icon calendar3"></i>@DateTime.Today.ToString("ddd, MMM d, yyyy")</div>
