@@ -1,0 +1,36 @@
+@{
+    var report = ViewContext.RouteData.Values["action"]?.ToString() == "Report";
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] · JobTrack</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body>
+<header>
+    <div class="wrap d-flex align-items-center flex-wrap">
+        <a class="brand" asp-action="Index"><span><i class="icon briefcase-fill"></i></span>JobTrack</a>
+        <nav class="d-flex">
+            <a asp-action="Index" class="@(!report ? "active" : "")"><i class="icon briefcase"></i>Applications</a>
+            <a asp-action="Report" class="@(report ? "active" : "")"><i class="icon bar-chart"></i>Time report</a>
+        </nav>
+        <div class="today ms-auto"><i class="icon calendar3"></i>@DateTime.Today.ToString("ddd, MMM d, yyyy")</div>
+    </div>
+</header>
+<main class="wrap">
+    @if (TempData["Message"] is string message)
+    {
+        <div role="status" class="alert alert-success alert-dismissible">@message
+            <button class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+        </div>
+    }
+    @RenderBody()
+</main>
+<script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

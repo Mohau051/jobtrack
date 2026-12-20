@@ -1,0 +1,30 @@
+@model List<Application>
+@{
+    ViewData["Title"] = "Time report";
+    var allocated = Model.Sum(a => (long)a.Allocated);
+    var spent = Model.Sum(a => (long)a.Spent);
+}
+<div class="heading">
+    <div><h1>Time report</h1><p>Compare your total time spent with the time you allocated.</p></div>
+    <a class="btn btn-primary" asp-action="Edit"><i class="icon plus-lg"></i>Add application</a>
+</div>
+<section class="panel p-4">
+    <h2>@Application.Duration(spent) spent · @Application.Duration(allocated) allocated</h2>
+    <p>Across @Model.Count applications, ordered by time spent.</p>
+    @foreach (var job in Model)
+    {
+        var percent = job.Allocated == 0 ? (job.Spent > 0 ? 100 : 0) : Math.Min(100, 100 * job.Spent / job.Allocated);
+        <div class="py-3 border-top">
+            <div class="d-flex flex-wrap justify-content-between mb-2 gap-2">
+                <a asp-action="Edit" asp-route-id="@job.Id">@job.Role · @job.Company</a>
+                <span>@Application.Duration(job.Spent) spent / @Application.Duration(job.Allocated) allocated
+                @if (job.Spent > job.Allocated)
+                {
+                    <strong class="text-danger"> · @Application.Duration(job.Spent - job.Allocated) over</strong>
+                }
+                </span>
+            </div>
+            <div class="progress"><div class="progress-bar @(job.Spent > job.Allocated ? "bg-danger" : "")" style="width: @(percent)%"></div></div>
+        </div>
+    }
+</section>
