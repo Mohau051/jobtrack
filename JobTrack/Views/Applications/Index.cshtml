@@ -30,7 +30,7 @@
         </label>
         <select class="form-select" id="stage" aria-label="Filter by status">
             <option value="">All statuses</option>
-            @foreach (var stage in Enum.GetValues<Stage>()) { <option>@stage</option> }
+            @foreach (var stage in Enum.GetValues<Stage>().Where(s => s != Stage.Todo)) { <option>@stage</option> }
         </select>
         <select class="form-select" id="sort" aria-label="Sort applications">
             <option value="new">Newest first</option><option value="old">Oldest first</option>

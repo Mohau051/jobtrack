@@ -1,9 +1,11 @@
 @model Application
 @{
-    ViewData["Title"] = Model.Id == 0 ? "Add application" : "Edit application";
+    var todo = Model.Status == Stage.Todo;
+    var back = todo ? "Plan" : "Index";
+    ViewData["Title"] = todo ? (Model.Id == 0 ? "Add to-do" : "Edit to-do") : Model.Id == 0 ? "Add application" : "Edit application";
 }
 <div class="editor">
-    <a asp-action="Index"><i class="icon arrow-left"></i> Applications</a>
+    <a asp-action="@back"><i class="icon arrow-left"></i> @(todo ? "To-do & goals" : "Applications")</a>
     <h1 class="mt-3 mb-4">@ViewData["Title"]</h1>
     <form class="panel p-4" asp-action="Edit" method="post">
         <input asp-for="Id" type="hidden">
@@ -11,8 +13,20 @@
         <div class="row g-3">
             <div class="col-sm-6"><label asp-for="Role"></label><input class="form-control" asp-for="Role" required maxlength="120"></div>
             <div class="col-sm-6"><label asp-for="Company"></label><input class="form-control" asp-for="Company" required maxlength="100"></div>
+            @if (todo)
+            {
+                <input type="hidden" asp-for="Status">
+                <div class="col-12">
+                    <label asp-for="ReminderAt"></label> (optional)
+                    <input class="form-control" asp-for="ReminderAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}">
+                    <small class="text-secondary">Use local time on the computer running JobTrack. Clear the date to turn off the reminder.</small>
+                </div>
+            }
+            else
+            {
             <div class="col-sm-6"><label asp-for="AppliedOn"></label><input class="form-control" asp-for="AppliedOn" required max="@DateTime.Today.ToString("yyyy-MM-dd")"></div>
-            <div class="col-sm-6"><label asp-for="Status"></label><select class="form-select" asp-for="Status" asp-items="Html.GetEnumSelectList<Stage>()"></select></div>
+            <div class="col-sm-6"><label asp-for="Status"></label><select class="form-select" asp-for="Status" asp-items="Html.GetEnumSelectList<Stage>().Where(item => item.Value != ((int)Stage.Todo).ToString())"></select></div>
+            }
             <div class="col-sm-6"><label asp-for="Allocated"></label><input class="form-control" asp-for="Allocated" required min="0" max="60000"></div>
             <div class="col-sm-6"><label asp-for="Spent"></label><input class="form-control" asp-for="Spent" required min="0" max="60000"></div>
             <small class="text-secondary">Enter only time spent outside the timer. Focus sessions are added automatically.</small>
@@ -26,6 +40,6 @@
             </div>
             <div class="col-12"><label asp-for="Notes"></label> (optional)<textarea class="form-control" asp-for="Notes" rows="3" maxlength="4000"></textarea></div>
         </div>
-        <div class="mt-4 text-end"><a class="btn btn-light me-2" asp-action="Index">Cancel</a><button class="btn btn-primary">Save application</button></div>
+        <div class="mt-4 text-end"><a class="btn btn-light me-2" asp-action="@back">Cancel</a><button class="btn btn-primary">@(todo ? "Save to-do" : "Save application")</button></div>
     </form>
 </div>

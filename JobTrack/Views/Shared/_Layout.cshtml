@@ -1,4 +1,6 @@
 @{
+    var planning = ViewContext.RouteData.Values["action"]?.ToString() == "Plan" ||
+        Model is Application { Status: Stage.Todo };
     var timer = ViewContext.RouteData.Values["action"]?.ToString() == "Timer";
     var report = ViewContext.RouteData.Values["action"]?.ToString() == "Report";
 }
@@ -16,7 +18,8 @@
     <div class="wrap d-flex align-items-center flex-wrap">
         <a class="brand" asp-action="Index"><span><i class="icon briefcase-fill"></i></span>JobTrack</a>
         <nav class="d-flex">
-            <a asp-action="Index" class="@(!report && !timer ? "active" : "")"><i class="icon briefcase"></i>Applications</a>
+            <a asp-action="Index" class="@(!report && !timer && !planning ? "active" : "")"><i class="icon briefcase"></i>Applications</a>
+            <a asp-action="Plan" class="@(planning ? "active" : "")"><i class="icon list-check"></i>To-do &amp; goals</a>
             <a asp-action="Timer" class="@(timer ? "active" : "")"><i class="icon clock"></i>Timer</a>
             <a asp-action="Report" class="@(report ? "active" : "")"><i class="icon bar-chart"></i>Time report</a>
         </nav>
@@ -34,5 +37,16 @@
 </main>
 <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
+<aside id="reminders" class="panel" role="alert" hidden data-url="@Url.Action("Due")">
+    <strong><i class="icon bell"></i> Application reminder</strong>
+    <a id="reminderJob" href="@Url.Action("Plan")"></a>
+    <form method="post" asp-action="Reminder">
+        <input type="hidden" name="id">
+        <button class="btn btn-primary" name="snooze" value="true">Snooze 10 min</button>
+        <button class="btn btn-light" name="snooze" value="false">Dismiss</button>
+    </form>
+    <small hidden>Could not save. Please retry.</small>
+</aside>
+<script src="~/js/reminders.js" asp-append-version="true"></script>
 </body>
 </html>

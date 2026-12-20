@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JobTrack.Models;
 
-public enum Stage { Applied, Screening, Interview, Offer, Accepted, Rejected, Withdrawn }
+public enum Stage { Applied, Screening, Interview, Offer, Accepted, Rejected, Withdrawn, Todo }
 
 public class Application : IValidatableObject
 {
@@ -17,6 +17,9 @@ public class Application : IValidatableObject
 
     [Display(Name = "Date applied"), DataType(DataType.Date)]
     public DateOnly AppliedOn { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+
+    [Display(Name = "Pop-up reminder")]
+    public DateTime? ReminderAt { get; set; }
 
     [EnumDataType(typeof(Stage))]
     public Stage Status { get; set; }
@@ -57,6 +60,7 @@ public class Application : IValidatableObject
 
 public class TrackerContext(DbContextOptions<TrackerContext> options) : DbContext(options)
 {
+    public DbSet<Goals> Goals => Set<Goals>();
     public DbSet<FocusSession> Sessions => Set<FocusSession>();
     public DbSet<Application> Applications => Set<Application>();
 }

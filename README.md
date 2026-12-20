@@ -16,6 +16,15 @@ A personal job application tracker built with C#, ASP.NET Core MVC, Bootstrap 5 
 - Open **Time report** to see 1h 45m spent and 15m over budget. The dashboard counts current stages. Offers include accepted roles.
 - Restart the app and verify that the application remains. Search by company, filter by status, or use the trash icon to delete a record after confirmation.
 
+## To-do & goals
+
+- Open **To-do & goals → Add to-do** to save a job before submitting. Add an optional reminder in the local time of the computer running JobTrack. Choose the pencil to change or clear it.
+- Keep JobTrack open in a browser tab. The app checks for due reminders every 15 seconds and when the window regains focus. A suspended tab can delay alerts. If the app is closed, missed reminders appear when it reopens.
+- Choose **Snooze 10 min** or **Dismiss** on the pop-up. Supported browsers also offer **Enable desktop alerts** on localhost or HTTPS. This can display the company and job title on your screen. Browser and OS settings control delivery.
+- Use **Timer** to track preparation. **Mark applied** moves the job into Applications with today's date, cancels its reminder and keeps its sessions. You can correct the submission date in Applications.
+- Set a daily goal, monthly goal or both. Save a blank field to disable that goal. Progress counts submitted applications by application date, including later status changes. Pending to-dos do not count. Targets repeat each calendar day and month.
+- On first launch after updating, the app adds a reminder column and a Goals table to existing JobTrack databases.
+
 ## Focus timer
 
 1. Save an application, then select its clock icon or choose **Timer** and select a job.

@@ -1,0 +1,80 @@
+@model Planner
+@{
+    ViewData["Title"] = "To-do & goals";
+    var progress = new[] {
+        ("Today", Model.Today, Model.Targets.Daily),
+        (DateTime.Today.ToString("MMMM yyyy"), Model.ThisMonth, Model.Targets.Monthly)
+    };
+}
+<div class="heading">
+    <div><h1>To-do &amp; goals</h1><p>Plan your next applications and track how many you submit.</p></div>
+    <a class="btn btn-primary" asp-action="Edit" asp-route-todo="true"><i class="icon plus-lg"></i>Add to-do</a>
+</div>
+<div class="planner">
+    <section class="panel tasks">
+        <h2>To-do list <span class="stage Interview">@Model.Tasks.Count</span></h2>
+        @if (Model.Tasks.Count == 0)
+        {
+            <div class="empty">
+                <img src="~/empty.svg" alt="" width="135">
+                <h3>No pending applications</h3>
+                <p>Add a job here before you apply. You can set a reminder for later.</p>
+                <a class="btn btn-outline-primary" asp-action="Edit" asp-route-todo="true">Add to-do</a>
+            </div>
+        }
+        @foreach (var task in Model.Tasks)
+        {
+            <article data-task="@task.Id">
+                <div class="d-flex justify-content-between gap-2">
+                    <a class="job" asp-action="Edit" asp-route-id="@task.Id">
+                        <span class="initial">@task.Company[..1].ToUpperInvariant()</span>
+                        <div>@task.Role<small>@task.Company</small></div>
+                    </a>
+                    <div class="text-nowrap">
+                        <a class="action" asp-action="Edit" asp-route-id="@task.Id" aria-label="Edit @task.Role"><i class="icon pencil"></i></a>
+                        <form class="d-inline" asp-action="Delete" asp-route-id="@task.Id" method="post" onsubmit="return confirm('Delete this to-do and its time records?')">
+                            <button class="action remove" aria-label="Delete @task.Role"><i class="icon trash3"></i></button>
+                        </form>
+                    </div>
+                </div>
+                <div class="task-controls">
+                    <a asp-action="Edit" asp-route-id="@task.Id" class="reminder-date">
+                        <i class="icon bell"></i> @(task.ReminderAt?.ToString("MMM d, yyyy · HH:mm") ?? "Set reminder")
+                    </a>
+                    <a asp-action="Timer" asp-route-id="@task.Id"><i class="icon clock"></i> Timer</a>
+                    <form asp-action="Complete" asp-route-id="@task.Id" method="post">
+                        <button class="btn btn-outline-primary">Mark applied</button>
+                    </form>
+                </div>
+            </article>
+        }
+        <div class="notification-note">
+            <p>Keep JobTrack open for pop-ups. Missed reminders appear when you return.</p>
+            <button id="notify" class="btn btn-link p-0" hidden>Enable desktop alerts</button>
+            <small id="permission" role="status"></small>
+        </div>
+    </section>
+    <section class="panel goals">
+        <h2>Application goals</h2>
+        @foreach (var (label, count, target) in progress)
+        {
+            var percent = target > 0 ? Math.Min(100L, count * 100L / target.Value) : 0;
+            <div class="goal">
+                <div class="d-flex justify-content-between align-items-center">
+                    <strong>@label</strong>
+                    <span>@count @(target.HasValue ? $"of {target}" : "submitted")</span>
+                </div>
+                <div class="progress my-2"><div class="progress-bar @(percent == 100 ? "bg-success" : "")" style="width:@(percent)%"></div></div>
+                <small>@(target == null ? "No goal set" : count >= target ? "Goal reached!" : $"{target - count} to go")</small>
+            </div>
+        }
+        <form method="post" asp-action="SaveGoals">
+            <label asp-for="Targets.Daily"></label>
+            <input class="form-control" asp-for="Targets.Daily" min="1" max="9999" placeholder="e.g. 3">
+            <label asp-for="Targets.Monthly"></label>
+            <input class="form-control" asp-for="Targets.Monthly" min="1" max="9999" placeholder="e.g. 60">
+            <small>Goals repeat each day or month. Leave a field blank to turn that goal off.</small>
+            <button class="btn btn-primary w-100">Save goals</button>
+        </form>
+    </section>
+</div>

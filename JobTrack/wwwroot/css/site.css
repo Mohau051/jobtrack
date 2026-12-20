@@ -117,3 +117,46 @@ label.search{width:100%}
     nav a{gap:5px;font-size:13px}
 }
 @media(max-width:410px){nav .icon{display:none}}
+
+/* To-do list, submission goals and reminders */
+.icon.list-check{--image:url('../icons/list-check.svg')}
+.icon.bell{--image:url('../icons/bell.svg')}
+.planner{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,32%);gap:24px;align-items:start}
+.planner section{padding:clamp(18px,2.5vw,30px)}
+.planner h2{margin-bottom:20px}
+.planner h3{font-size:18px;font-weight:650}
+.tasks .stage{vertical-align:middle;letter-spacing:0}
+.tasks .stage:before{display:none}
+.tasks .job{min-width:0;max-width:none}
+.tasks article,.notification-note,.goals form{border-top:1px solid var(--line);padding:20px 0}
+.task-controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:14px}
+.task-controls .reminder-date{margin-right:auto;color:#555f78}
+.notification-note{padding-bottom:0;font-size:14px}
+.notification-note p{margin-bottom:6px}
+.goal{margin:22px 0}
+.goal span{color:var(--purple);font-weight:600}
+.goals small{color:var(--muted)}
+.goals form{padding-bottom:0}
+.goals label{font-weight:600;margin-bottom:6px}
+.goals input{margin-bottom:15px}
+.goals form small{display:block;margin-bottom:18px}
+#reminders{position:fixed;bottom:16px;right:4%;width:min(360px,92%);z-index:1050;padding:20px;box-shadow:0 8px 42px #21234730;border-top:4px solid var(--purple)}
+#reminders a{display:block;margin:12px 0;max-height:24vh;overflow:auto}
+#reminders .btn{padding:10px 12px}
+@media(max-width:980px){
+    .brand{margin-right:24px}
+    nav{gap:14px}
+    .planner{grid-template-columns:100%}
+}
+@media(max-width:860px){
+    header .wrap{padding-top:14px}
+    nav{order:3;width:100%;justify-content:space-between;gap:0;margin-top:6px}
+    nav a{height:50px}
+    .brand{margin-right:0}
+}
+@media(max-width:540px){
+    nav .icon{display:none}
+    nav a{padding-inline:0;font-size:clamp(11px,3.2vw,13px)}
+    .task-controls .reminder-date{width:100%}
+    .task-controls form{margin-left:auto}
+}
